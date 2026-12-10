@@ -1,0 +1,16 @@
+# PROPOSED Render Blueprint for Retail Sales Analytics - not deployed and not tested on Render.
+# Review the provider documentation before use. The Linux x86_64 lock is provisional until verified on Linux x86_64.
+# When creating the Blueprint, select this file path (deploy/render.yaml) or move it to the repository root.
+# The build uses the platform's pip: confirm in the build log that it is pip 26.2 or later.
+services:
+  - type: web
+    name: retail-sales-analytics
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install --require-hashes --only-binary :all: -r requirements/runtime-linux-x86_64.lock
+    startCommand: streamlit run app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16

@@ -1,0 +1,14 @@
+[project]
+name = "retail-sales-analytics"
+version = "1.0.0"
+description = "Interactive retail sales and profitability dashboard built with Python, Streamlit and Plotly on a synthetic dataset"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Exact runtime pins live in requirements.txt (reviewed lock files in requirements/). The project is run
+# from its folder with `streamlit run app.py`; no package installation is required.
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -p no:cacheprovider"

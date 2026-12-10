@@ -1,0 +1,68 @@
+# Runs the test suite on Linux x86_64 with the hash-pinned Linux x86_64 lock.
+# Manual trigger only: Actions tab -> "Tests (Linux x86_64)" -> "Run workflow".
+name: Tests (Linux x86_64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pytest on ubuntu-24.04 (x86_64), Python 3.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_NO_INPUT: "1"
+      # Reviewed installer: pip 26.3 wheel from PyPI, verified by SHA-256 before use.
+      PIP_WHEEL_URL: https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl
+      PIP_WHEEL_NAME: pip-26.3-py3-none-any.whl
+      PIP_WHEEL_SHA256: f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+
+      - name: Confirm runner architecture is x86_64
+        run: |
+          arch="$(uname -m)"
+          echo "Runner architecture: ${arch}"
+          test "${arch}" = "x86_64"
+
+      - name: Create virtual environment with the reviewed pip
+        run: |
+          set -euo pipefail
+          wheel_dir="${RUNNER_TEMP}/pip-wheel"
+          mkdir -p "${wheel_dir}"
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
+            --output "${wheel_dir}/${PIP_WHEEL_NAME}" "${PIP_WHEEL_URL}"
+          echo "${PIP_WHEEL_SHA256}  ${wheel_dir}/${PIP_WHEEL_NAME}" | sha256sum --check --strict
+          python -B -m venv --without-pip "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/python" -B "${wheel_dir}/${PIP_WHEEL_NAME}/pip" \
+            install --no-index --no-deps "${wheel_dir}/${PIP_WHEEL_NAME}"
+          "${RUNNER_TEMP}/venv/bin/python" -B -m pip --version
+
+      - name: Install locked dependencies (hash-checked, wheels only)
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/venv/bin/python" -B -m pip install \
+            --require-hashes --only-binary :all: \
+            -r requirements/dev-linux-x86_64.lock
+
+      - name: Run tests
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/venv/bin/python" -B -m pytest -p no:cacheprovider

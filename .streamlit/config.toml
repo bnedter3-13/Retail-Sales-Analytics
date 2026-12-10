@@ -1,0 +1,29 @@
+# Streamlit configuration (applies when the app is started from the project root).
+
+[server]
+# Local runs bind to the loopback interface only.
+address = "127.0.0.1"
+port = 8501
+headless = true
+# Standard protections stay enabled (these are also Streamlit's defaults).
+enableCORS = true
+enableXsrfProtection = true
+# The dashboard offers no uploads.
+maxUploadSize = 1
+
+[browser]
+serverAddress = "127.0.0.1"
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+# Unexpected exceptions show only a generic message in the browser; details go to the server log.
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#1f4e8c"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f2f5f9"
+textColor = "#1b2633"
+font = "sans-serif"

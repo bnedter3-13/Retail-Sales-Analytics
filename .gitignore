@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Environments
+.venv/
+venv/
+env/
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+# Streamlit secrets (none are used by this project)
+.streamlit/secrets.toml
+# Test, coverage and tool caches
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+# Local environment files
+.env
+.env.*
+# Editor swap files and other OS files
+*.swp
+*.swo
+Thumbs.db
+# Local logs and temporary files
+*.log
+tmp/
